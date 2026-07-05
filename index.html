@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOMELI TRADERS</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F3A34">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+  :root{
+    --ink:#1F3A34; --ink-2:#274A42; --paper:#F6F1E4; --card:#FFFDF7;
+    --mustard:#D9A339; --mustard-2:#C48F2B; --rust:#B23A2F; --charcoal:#26241F;
+    --sage:#8A9584; --line:#DED4B8;
+  }
+  *{box-sizing:border-box;} body{margin:0;}
+  #root{font-family:'Inter',sans-serif;background:var(--paper);color:var(--charcoal);min-height:100vh;padding-bottom:70px;position:relative;}
+  h1,h2,h3,.brand{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;border:none;}
+  header.topbar{background:var(--ink);color:var(--paper);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.15);}
+  .brand{font-size:22px;font-weight:800;letter-spacing:0.5px;color:var(--mustard);}
+  .brand small{display:block;font-family:'Inter',sans-serif;font-size:10px;letter-spacing:2px;color:var(--paper);opacity:.7;font-weight:500;}
+  .cart-btn{background:var(--mustard);color:var(--ink);border-radius:20px;padding:8px 14px;font-weight:700;font-size:14px;position:relative;display:flex;align-items:center;gap:6px;}
+  .cart-dot{background:var(--rust);color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center;position:absolute;top:-6px;right:-6px;font-family:'IBM Plex Mono',monospace;}
+  nav.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--ink);display:flex;justify-content:space-around;padding:8px 0 10px;z-index:50;box-shadow:0 -4px 12px rgba(0,0,0,.2);}
+  nav.bottom button{background:none;color:var(--paper);opacity:.65;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:10px;}
+  nav.bottom button.active{opacity:1;color:var(--mustard);}
+  nav.bottom .ic{font-size:18px;}
+  main{max-width:900px;margin:0 auto;padding:20px 16px 30px;}
+  .hero{background:linear-gradient(135deg,var(--ink) 0%, var(--ink-2) 100%);color:var(--paper);border-radius:16px;padding:34px 24px;margin-bottom:22px;position:relative;overflow:hidden;}
+  .hero:before{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;background:var(--mustard);opacity:.15;border-radius:50%;}
+  .hero h1{font-size:30px;margin:0 0 6px;color:var(--mustard);font-weight:800;}
+  .hero p{margin:0;opacity:.85;font-size:15px;max-width:420px;}
+  .stamp{display:inline-block;margin-top:14px;border:2px solid var(--mustard);color:var(--mustard);padding:4px 12px;border-radius:6px;font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:1px;transform:rotate(-2deg);}
+  .section-title{display:flex;align-items:center;gap:10px;margin:26px 0 14px;}
+  .section-title h2{font-size:20px;margin:0;font-weight:700;}
+  .section-title .rule{flex:1;height:1px;background:var(--line);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+  .p-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;}
+  .p-img{width:100%;height:120px;background:#EFE7CF;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .p-img img{width:100%;height:100%;object-fit:cover;}
+  .p-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .p-name{font-weight:700;font-size:14px;line-height:1.3;}
+  .p-cat{font-size:11px;color:var(--sage);text-transform:uppercase;letter-spacing:.5px;}
+  .price-tag{align-self:flex-start;background:var(--mustard);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:13px;padding:3px 9px;border-radius:5px;transform:rotate(-1.5deg);}
+  .stock-line{font-size:11px;color:var(--sage);font-family:'IBM Plex Mono',monospace;}
+  .stock-line.out{color:var(--rust);font-weight:700;}
+  .add-btn{margin-top:auto;background:var(--ink);color:var(--paper);border-radius:8px;padding:8px 0;font-weight:700;font-size:13px;}
+  .add-btn:disabled{background:var(--sage);cursor:not-allowed;}
+  .card-block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;}
+  .contact-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);}
+  .contact-row:last-child{border-bottom:none;}
+  .contact-row .ic{font-size:18px;width:26px;}
+  .contact-row .lbl{font-size:11px;color:var(--sage);text-transform:uppercase;letter-spacing:.5px;}
+  .contact-row .val{font-weight:600;font-size:14px;}
+  .wa-btn{display:inline-flex;align-items:center;gap:8px;background:#2E8B57;color:#fff;padding:10px 18px;border-radius:24px;font-weight:700;margin-top:12px;font-size:14px;}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;justify-content:flex-end;}
+  .drawer{background:var(--paper);width:100%;max-width:420px;height:100%;overflow-y:auto;padding:20px;animation:slidein .2s ease;}
+  @keyframes slidein{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+  .drawer h2{margin-top:0;}
+  .close-x{float:right;background:none;font-size:20px;color:var(--charcoal);}
+  .cart-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);}
+  .cart-item .ci-name{font-weight:600;font-size:14px;flex:1;}
+  .qty-box{display:flex;align-items:center;gap:8px;}
+  .qty-box button{width:26px;height:26px;border-radius:6px;background:var(--ink);color:#fff;font-weight:700;}
+  .cart-total{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding:14px 0;border-top:2px solid var(--charcoal);margin-top:8px;}
+  input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;margin-bottom:10px;background:#fff;}
+  label{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px;display:block;}
+  .btn{background:var(--mustard);color:var(--ink);font-weight:800;padding:12px 0;border-radius:10px;width:100%;font-size:15px;}
+  .btn.secondary{background:var(--ink);color:var(--paper);}
+  .btn.danger{background:var(--rust);color:#fff;}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--charcoal);}
+  .admin-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+  .admin-tabs button{background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;}
+  .admin-tabs button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .table-row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;}
+  .table-row .grow{flex:1;min-width:0;}
+  .table-row .name{font-weight:700;font-size:14px;}
+  .table-row .meta{font-size:12px;color:var(--sage);font-family:'IBM Plex Mono',monospace;}
+  .icon-btn{width:32px;height:32px;border-radius:8px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;}
+  .badge.pending{background:#FCE9C6;color:#8A5A00;}
+  .badge.confirmed{background:#D6E9D9;color:#256B37;}
+  .badge.delivered{background:#CFE3F5;color:#1E5A8A;}
+  .badge.cancelled{background:#F3D4D2;color:#8A2A22;}
+  .receipt{background:var(--card);border:1px dashed var(--sage);border-radius:8px;padding:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;margin-top:8px;}
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;z-index:100;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:90%;text-align:center;}
+  .empty{text-align:center;padding:40px 10px;color:var(--sage);}
+  .login-box{max-width:340px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;}
+  .login-box h2{text-align:center;margin-top:0;}
+  .form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .small-link{font-size:12px;color:var(--sage);text-align:center;display:block;margin-top:16px;}
+  .setup-warning{max-width:500px;margin:60px auto;background:#FCE9C6;border:1px solid var(--mustard);border-radius:14px;padding:24px;font-size:14px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+/* =====================================================================
+   YAHAN APNI FIREBASE CONFIG PASTE KAREIN
+   Firebase console > Project Settings > Your apps > (</>) se copy karein
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBk_YXE6CfiUS9w8YhQQckam9G0BYZWom8",
+  authDomain: "domeli-traders.firebaseapp.com",
+  projectId: "domeli-traders",
+  storageBucket: "domeli-traders.firebasestorage.app",
+  messagingSenderId: "396196637563",
+  appId: "1:396196637563:web:ddfb701bcbbaa1d1c56bde"
+};
+/* ===================================================================== */
+
+let db = null;
+let firebaseReady = false;
+try{
+  if(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "PASTE_YOUR_API_KEY_HERE"){
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+    firebaseReady = true;
+  }
+}catch(e){ console.error("Firebase init error", e); }
+
+const root = document.getElementById('root');
+
+const DEFAULT_STORE = {
+  name: "DOMELI TRADERS",
+  tagline: "Aitbaar ka naam, quality ki zamanat",
+  about: "Domeli Traders aik trusted online store hai jahan aapko rozmarra ki zaroori cheezein achi quality aur munasib qeemat par milti hain. Hum apne customers ko fast delivery aur pura satisfaction dene ki koshish karte hain.",
+  phone: "0300-1234567",
+  whatsapp: "923001234567",
+  email: "info@domelitraders.com",
+  address: "Domeli Bazaar, Karachi, Pakistan"
+};
+
+const DEFAULT_PRODUCTS = [
+  {id:"p1", name:"Basmati Rice 5kg", price:1450, stock:20, category:"Grocery", image:"https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400", description:"Premium quality sella basmati rice."},
+  {id:"p2", name:"Cooking Oil 5L", price:2650, stock:12, category:"Grocery", image:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400", description:"Pure and healthy cooking oil."},
+];
+
+const DEFAULT_ADMIN = {username:"admin", password:"domeli123"};
+
+let state = {
+  loaded:false, view:"home", store: DEFAULT_STORE, products: [], orders: [],
+  adminAuth: DEFAULT_ADMIN, cart: {}, isAdminLoggedIn:false, adminTab:"products",
+  showCart:false, toast:null, editingProduct:null, checkoutMode:false,
+};
+
+function setState(patch){ state = {...state, ...patch}; render(); }
+function showToast(msg){ setState({toast:msg}); setTimeout(()=>{ if(state.toast===msg) setState({toast:null}); },2800); }
+
+async function loadAll(){
+  if(!firebaseReady){ state.loaded = true; render(); return; }
+  try{
+    const storeDoc = await db.collection('meta').doc('store-info').get();
+    if(storeDoc.exists){ state.store = storeDoc.data(); } else { await db.collection('meta').doc('store-info').set(DEFAULT_STORE); state.store = DEFAULT_STORE; }
+
+    const authDoc = await db.collection('meta').doc('admin-auth').get();
+    if(authDoc.exists){ state.adminAuth = authDoc.data(); } else { await db.collection('meta').doc('admin-auth').set(DEFAULT_ADMIN); state.adminAuth = DEFAULT_ADMIN; }
+
+    const prodSnap = await db.collection('products').get();
+    if(!prodSnap.empty){ state.products = prodSnap.docs.map(d=>d.data()); }
+    else{ for(const p of DEFAULT_PRODUCTS){ await db.collection('products').doc(p.id).set(p); } state.products = DEFAULT_PRODUCTS; }
+
+    const orderSnap = await db.collection('orders').orderBy('createdAt','asc').get();
+    state.orders = orderSnap.docs.map(d=>d.data());
+
+    // live sync so admin (PC) and customers (phone) always see fresh data
+    db.collection('meta').doc('store-info').onSnapshot(doc=>{ if(doc.exists){ state.store = doc.data(); render(); } });
+    db.collection('meta').doc('admin-auth').onSnapshot(doc=>{ if(doc.exists){ state.adminAuth = doc.data(); } });
+    db.collection('products').onSnapshot(snap=>{ state.products = snap.docs.map(d=>d.data()); render(); });
+    db.collection('orders').orderBy('createdAt','asc').onSnapshot(snap=>{ state.orders = snap.docs.map(d=>d.data()); render(); });
+  }catch(e){
+    console.error("Firestore load error", e);
+    showToast("Database se connect nahi ho saka. Firebase rules check karein.");
+  }
+  state.loaded = true;
+  render();
+}
+
+async function saveStore(store){ await db.collection('meta').doc('store-info').set(store); }
+async function saveAdminAuth(a){ await db.collection('meta').doc('admin-auth').set(a); }
+async function upsertProduct(p){ await db.collection('products').doc(p.id).set(p); }
+async function deleteProductDoc(id){ await db.collection('products').doc(id).delete(); }
+async function addOrderDoc(order){ await db.collection('orders').doc(order.id).set(order); }
+async function updateOrderStatus(id, status){ await db.collection('orders').doc(id).update({status}); }
+async function deleteOrderDoc(id){ await db.collection('orders').doc(id).delete(); }
+
+function fmt(n){ return "Rs " + Number(n).toLocaleString(); }
+function esc(s){ return (s||"").toString().replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function cartCount(){ return Object.values(state.cart).reduce((a,b)=>a+b,0); }
+function cartTotal(){
+  return Object.entries(state.cart).reduce((sum,[id,qty])=>{
+    const p = state.products.find(x=>x.id===id);
+    return sum + (p ? p.price*qty : 0);
+  },0);
+}
+function addToCart(id){
+  const p = state.products.find(x=>x.id===id);
+  const cur = state.cart[id]||0;
+  if(p && cur+1 > p.stock){ showToast("Stock khatam ho gaya hai!"); return; }
+  setState({cart:{...state.cart,[id]:cur+1}});
+  showToast(p.name + " cart mein add ho gaya");
+}
+function changeQty(id, delta){
+  const p = state.products.find(x=>x.id===id);
+  let cur = (state.cart[id]||0) + delta;
+  if(cur<=0){ const c={...state.cart}; delete c[id]; setState({cart:c}); return; }
+  if(p && cur>p.stock){ showToast("Itna stock nahi hai"); return; }
+  setState({cart:{...state.cart,[id]:cur}});
+}
+
+function goto(view){ setState({view, showCart:false}); window.scrollTo(0,0); }
+
+function render(){
+  if(!firebaseReady){
+    root.innerHTML = `<div class="setup-warning">
+      <h2 style="margin-top:0;">⚠️ Firebase Setup Baqi Hai</h2>
+      <p>Yeh app tab tak kaam nahi karay gi jab tak aap is file k top py <span class="mono">FIREBASE_CONFIG</span> mein apni Firebase project ki details paste na karein.</p>
+      <p>Steps ki tafseel Claude wali guide mein di gayi hai.</p>
+    </div>`;
+    return;
+  }
+  if(!state.loaded){
+    root.innerHTML = `<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#1F3A34;">Loading DOMELI TRADERS...</div>`;
+    return;
+  }
+  root.innerHTML = `
+    ${renderHeader()}
+    <main>${renderView()}</main>
+    ${renderBottomNav()}
+    ${state.showCart ? renderCartDrawer() : ""}
+    ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ""}
+  `;
+  attachEvents();
+}
+
+function renderHeader(){
+  return `<header class="topbar">
+    <div class="brand" onclick="goto('home')" style="cursor:pointer">${esc(state.store.name)}<small>ONLINE STORE</small></div>
+    <button class="cart-btn" data-action="open-cart">🛒 Cart ${cartCount()>0?`<span class="cart-dot">${cartCount()}</span>`:""}</button>
+  </header>`;
+}
+
+function renderBottomNav(){
+  const items = [
+    {v:"home", ic:"🏠", lbl:"Home"},{v:"products", ic:"🛍️", lbl:"Products"},
+    {v:"about", ic:"ℹ️", lbl:"About"},{v:"contact", ic:"📞", lbl:"Contact"},
+    {v:"admin", ic:"🔐", lbl:"Admin"},
+  ];
+  return `<nav class="bottom">${items.map(i=>`<button class="${state.view===i.v?'active':''}" data-goto="${i.v}"><span class="ic">${i.ic}</span>${i.lbl}</button>`).join("")}</nav>`;
+}
+
+function renderView(){
+  switch(state.view){
+    case "home": return renderHome();
+    case "products": return renderProducts();
+    case "about": return renderAbout();
+    case "contact": return renderContact();
+    case "admin": return state.isAdminLoggedIn ? renderAdminDashboard() : renderAdminLogin();
+    default: return renderHome();
+  }
+}
+
+function renderHome(){
+  const featured = state.products.slice(0,4);
+  return `
+    <div class="hero"><h1>${esc(state.store.name)}</h1><p>${esc(state.store.tagline)}</p><div class="stamp">CASH ON DELIVERY AVAILABLE</div></div>
+    <div class="section-title"><h2>Featured Products</h2><div class="rule"></div></div>
+    <div class="grid">${featured.map(productCard).join("") || `<div class="empty">Abhi koi product nahi hai.</div>`}</div>
+    <div style="text-align:center;margin-top:20px;"><button class="btn ghost" data-goto="products" style="width:auto;padding:10px 24px;">Saray Products Dekhein →</button></div>
+  `;
+}
+
+function renderProducts(){
+  return `<div class="section-title"><h2>Hamare Products</h2><div class="rule"></div></div>
+    <div class="grid">${state.products.map(productCard).join("") || `<div class="empty">Abhi koi product nahi hai. Admin panel se add karein.</div>`}</div>`;
+}
+
+function productCard(p){
+  const out = p.stock<=0;
+  return `<div class="p-card">
+    <div class="p-img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:"📦"}</div>
+    <div class="p-body">
+      <div class="p-cat">${esc(p.category||"General")}</div>
+      <div class="p-name">${esc(p.name)}</div>
+      <div class="price-tag mono">${fmt(p.price)}</div>
+      <div class="stock-line ${out?'out':''}">${out?"OUT OF STOCK":"Stock: "+p.stock}</div>
+      <button class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Not Available":"Add to Cart"}</button>
+    </div></div>`;
+}
+
+function renderAbout(){
+  return `<div class="section-title"><h2>Hamare Baray Mein</h2><div class="rule"></div></div>
+    <div class="card-block"><p style="line-height:1.7;font-size:15px;">${esc(state.store.about)}</p></div>`;
+}
+
+function renderContact(){
+  const s = state.store;
+  const waLink = `https://wa.me/${s.whatsapp}?text=${encodeURIComponent("Assalam o Alaikum, mujhe "+s.name+" se product ke baray mein pochna tha.")}`;
+  return `<div class="section-title"><h2>Rabta Karein</h2><div class="rule"></div></div>
+    <div class="card-block">
+      <div class="contact-row"><div class="ic">📞</div><div><div class="lbl">Phone</div><div class="val">${esc(s.phone)}</div></div></div>
+      <div class="contact-row"><div class="ic">💬</div><div><div class="lbl">WhatsApp</div><div class="val">${esc(s.whatsapp)}</div></div></div>
+      <div class="contact-row"><div class="ic">✉️</div><div><div class="lbl">Email</div><div class="val">${esc(s.email)}</div></div></div>
+      <div class="contact-row"><div class="ic">📍</div><div><div class="lbl">Address</div><div class="val">${esc(s.address)}</div></div></div>
+      <a class="wa-btn" href="${waLink}" target="_blank">💬 WhatsApp par Message Karein</a>
+    </div>`;
+}
+
+function renderCartDrawer(){
+  const items = Object.entries(state.cart);
+  return `<div class="overlay" data-close-cart="1"><div class="drawer" onclick="event.stopPropagation()">
+      <button class="close-x" data-action="close-cart">✕</button>
+      <h2>${state.checkoutMode ? "Order Details" : "Aapka Cart"}</h2>
+      ${state.checkoutMode ? renderCheckoutForm() : renderCartItems(items)}
+    </div></div>`;
+}
+
+function renderCartItems(items){
+  if(items.length===0) return `<div class="empty">Cart khali hai.</div>`;
+  return `${items.map(([id,qty])=>{
+      const p = state.products.find(x=>x.id===id); if(!p) return "";
+      return `<div class="cart-item"><div class="ci-name">${esc(p.name)}<br><span class="mono" style="font-size:12px;color:#8A9584;">${fmt(p.price)}</span></div>
+        <div class="qty-box"><button data-qty-dec="${id}">−</button><span class="mono">${qty}</span><button data-qty-inc="${id}">+</button></div></div>`;
+    }).join("")}
+    <div class="cart-total"><span>Total</span><span class="mono">${fmt(cartTotal())}</span></div>
+    <button class="btn" data-action="go-checkout">Checkout Karein →</button>`;
+}
+
+function renderCheckoutForm(){
+  return `<form id="checkout-form">
+      <label>Poora Naam</label><input name="customerName" required placeholder="Aap ka naam">
+      <label>Phone Number</label><input name="phone" required placeholder="03XX-XXXXXXX">
+      <label>Poora Address</label><textarea name="address" required rows="3" placeholder="Ghar/Dukaan number, gali, area, shehar"></textarea>
+      <label>Extra Note (Optional)</label><textarea name="notes" rows="2" placeholder="Koi khaas hidayat..."></textarea>
+      <div class="receipt">
+        ${Object.entries(state.cart).map(([id,qty])=>{ const p = state.products.find(x=>x.id===id); if(!p) return ""; return `${esc(p.name)} x${qty} .......... ${fmt(p.price*qty)}<br>`; }).join("")}
+        <div style="border-top:1px dashed #8A9584;margin-top:6px;padding-top:6px;font-weight:700;">TOTAL: ${fmt(cartTotal())}</div>
+        <div style="margin-top:4px;">Payment: CASH ON DELIVERY</div>
+      </div>
+      <div style="height:12px"></div>
+      <button type="submit" class="btn">Order Confirm Karein (COD)</button>
+      <button type="button" class="btn ghost" style="margin-top:8px;" data-action="back-to-cart">← Cart mein wapis</button>
+    </form>`;
+}
+
+async function placeOrder(formData){
+  const s = state.store;
+  const orderId = "DT" + Date.now().toString().slice(-6);
+  const items = Object.entries(state.cart).map(([id,qty])=>{
+    const p = state.products.find(x=>x.id===id);
+    return {productId:id, name:p?p.name:"?", qty, price:p?p.price:0};
+  });
+  const total = cartTotal();
+  const order = {
+    id: orderId, customerName: formData.customerName, phone: formData.phone, address: formData.address,
+    notes: formData.notes||"", items, total, status:"Pending", createdAt: new Date().toISOString(),
+  };
+  for(const it of items){
+    const p = state.products.find(x=>x.id===it.productId);
+    if(p) await upsertProduct({...p, stock: Math.max(0, p.stock - it.qty)});
+  }
+  await addOrderDoc(order);
+
+  const lines = items.map(i=>`${i.name} x${i.qty} = ${fmt(i.price*i.qty)}`).join("%0A");
+  const msg = `Naya Order ${orderId}%0ANaam: ${formData.customerName}%0APhone: ${formData.phone}%0AAddress: ${formData.address}%0A%0A${lines}%0A%0ATotal: ${fmt(total)}%0APayment: Cash on Delivery`;
+  window.open(`https://wa.me/${s.whatsapp}?text=${msg}`, "_blank");
+  setState({cart:{}, showCart:false, checkoutMode:false});
+  showToast(`Order ${orderId} place ho gaya! WhatsApp par confirm karein.`);
+}
+
+function renderAdminLogin(){
+  return `<div class="login-box"><h2>Admin Login</h2>
+    <form id="admin-login-form">
+      <label>Username</label><input name="username" required>
+      <label>Password</label><input name="password" type="password" required>
+      <button class="btn" type="submit">Login</button>
+    </form>
+    <span class="small-link">Sirf store owner ke liye</span></div>`;
+}
+
+function renderAdminDashboard(){
+  const tabs = [["products","Products"],["orders","Orders"],["content","About/Contact"],["settings","Settings"]];
+  return `<div class="section-title"><h2>Admin Dashboard</h2><div class="rule"></div>
+      <button class="btn ghost" style="width:auto;padding:6px 14px;font-size:12px;" data-action="admin-logout">Logout</button></div>
+    <div class="admin-tabs">${tabs.map(([k,l])=>`<button class="${state.adminTab===k?'active':''}" data-admin-tab="${k}">${l}</button>`).join("")}</div>
+    ${state.adminTab==="products" ? renderAdminProducts() : ""}
+    ${state.adminTab==="orders" ? renderAdminOrders() : ""}
+    ${state.adminTab==="content" ? renderAdminContent() : ""}
+    ${state.adminTab==="settings" ? renderAdminSettings() : ""}`;
+}
+
+function renderAdminProducts(){
+  const editing = state.editingProduct;
+  return `<div class="card-block" style="margin-bottom:16px;">
+      <h3 style="margin-top:0;">${editing && editing.id ? "Product Edit Karein" : "Naya Product Add Karein"}</h3>
+      <form id="product-form">
+        <input type="hidden" name="id" value="${editing?esc(editing.id):''}">
+        <label>Naam</label><input name="name" required value="${editing?esc(editing.name):''}">
+        <div class="form-grid2">
+          <div><label>Price (Rs)</label><input name="price" type="number" required min="0" value="${editing?editing.price:''}"></div>
+          <div><label>Stock</label><input name="stock" type="number" required min="0" value="${editing?editing.stock:''}"></div>
+        </div>
+        <label>Category</label><input name="category" value="${editing?esc(editing.category||''):''}" placeholder="e.g. Grocery">
+        <label>Image URL</label><input name="image" value="${editing?esc(editing.image||''):''}" placeholder="https://...">
+        <label>Description</label><textarea name="description" rows="2">${editing?esc(editing.description||''):''}</textarea>
+        <button class="btn" type="submit">${editing && editing.id ? "Update Karein" : "Add Karein"}</button>
+        ${editing ? `<button type="button" class="btn ghost" style="margin-top:8px;" data-action="cancel-edit-product">Cancel</button>` : ""}
+      </form></div>
+    <h3>Saray Products (${state.products.length})</h3>
+    ${state.products.map(p=>`<div class="table-row">
+        <div class="grow"><div class="name">${esc(p.name)}</div><div class="meta">${fmt(p.price)} • Stock: ${p.stock} • ${esc(p.category||"General")}</div></div>
+        <button class="icon-btn" data-edit-product="${p.id}">✏️</button>
+        <button class="icon-btn" data-delete-product="${p.id}">🗑️</button></div>`).join("") || `<div class="empty">Koi product nahi.</div>`}`;
+}
+
+function renderAdminOrders(){
+  const orders = [...state.orders].reverse();
+  return `<h3>Orders (${orders.length})</h3>
+    ${orders.map(o=>`<div class="table-row" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="name mono">#${esc(o.id)}</div><span class="badge ${o.status.toLowerCase()}">${esc(o.status)}</span></div>
+        <div class="meta" style="margin-top:4px;">${esc(o.customerName)} • ${esc(o.phone)}</div>
+        <div style="font-size:13px;margin-top:4px;">${esc(o.address)}</div>
+        <div class="receipt">${o.items.map(i=>`${esc(i.name)} x${i.qty} .......... ${fmt(i.price*i.qty)}`).join("<br>")}
+          <div style="font-weight:700;margin-top:4px;">TOTAL: ${fmt(o.total)}</div></div>
+        ${o.notes ? `<div style="font-size:12px;margin-top:4px;color:#8A9584;">Note: ${esc(o.notes)}</div>` : ""}
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <select data-order-status="${o.id}" style="margin-bottom:0;">
+            ${["Pending","Confirmed","Delivered","Cancelled"].map(st=>`<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}
+          </select>
+          <button class="icon-btn" data-delete-order="${o.id}">🗑️</button></div></div>`).join("") || `<div class="empty">Abhi koi order nahi aaya.</div>`}`;
+}
+
+function renderAdminContent(){
+  const s = state.store;
+  return `<form id="content-form">
+      <div class="card-block" style="margin-bottom:14px;"><h3 style="margin-top:0;">Store Info</h3>
+        <label>Store Name</label><input name="name" value="${esc(s.name)}" required>
+        <label>Tagline</label><input name="tagline" value="${esc(s.tagline)}">
+        <label>About Text</label><textarea name="about" rows="4">${esc(s.about)}</textarea></div>
+      <div class="card-block" style="margin-bottom:14px;"><h3 style="margin-top:0;">Contact Info</h3>
+        <label>Phone</label><input name="phone" value="${esc(s.phone)}">
+        <label>WhatsApp Number (country code sameet, e.g. 923001234567)</label><input name="whatsapp" value="${esc(s.whatsapp)}">
+        <label>Email</label><input name="email" value="${esc(s.email)}">
+        <label>Address</label><textarea name="address" rows="2">${esc(s.address)}</textarea></div>
+      <button class="btn" type="submit">Save Changes</button></form>`;
+}
+
+function renderAdminSettings(){
+  return `<div class="card-block"><h3 style="margin-top:0;">Admin Username/Password Change Karein</h3>
+      <form id="admin-pass-form">
+        <label>New Username</label><input name="username" value="${esc(state.adminAuth.username)}" required>
+        <label>New Password</label><input name="password" value="${esc(state.adminAuth.password)}" required>
+        <button class="btn" type="submit">Update Karein</button></form></div>`;
+}
+
+function attachEvents(){
+  root.querySelectorAll('[data-goto]').forEach(el=>el.onclick=()=>goto(el.dataset.goto));
+  const cartBtn = root.querySelector('[data-action="open-cart"]');
+  if(cartBtn) cartBtn.onclick = ()=> setState({showCart:true, checkoutMode:false});
+  const closeCart = root.querySelector('[data-action="close-cart"]');
+  if(closeCart) closeCart.onclick = ()=> setState({showCart:false, checkoutMode:false});
+  const overlay = root.querySelector('[data-close-cart]');
+  if(overlay) overlay.onclick = (e)=>{ if(e.target===overlay) setState({showCart:false, checkoutMode:false}); };
+
+  root.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>addToCart(el.dataset.add));
+  root.querySelectorAll('[data-qty-inc]').forEach(el=>el.onclick=()=>changeQty(el.dataset.qtyInc,1));
+  root.querySelectorAll('[data-qty-dec]').forEach(el=>el.onclick=()=>changeQty(el.dataset.qtyDec,-1));
+
+  const goCheckout = root.querySelector('[data-action="go-checkout"]');
+  if(goCheckout) goCheckout.onclick = ()=> setState({checkoutMode:true});
+  const backCart = root.querySelector('[data-action="back-to-cart"]');
+  if(backCart) backCart.onclick = ()=> setState({checkoutMode:false});
+
+  const checkoutForm = root.querySelector('#checkout-form');
+  if(checkoutForm) checkoutForm.onsubmit = (e)=>{
+    e.preventDefault();
+    const fd = new FormData(checkoutForm);
+    placeOrder({customerName:fd.get('customerName'), phone:fd.get('phone'), address:fd.get('address'), notes:fd.get('notes')});
+  };
+
+  const loginForm = root.querySelector('#admin-login-form');
+  if(loginForm) loginForm.onsubmit = (e)=>{
+    e.preventDefault();
+    const fd = new FormData(loginForm);
+    if(fd.get('username')===state.adminAuth.username && fd.get('password')===state.adminAuth.password){
+      setState({isAdminLoggedIn:true, adminTab:"products"});
+    } else { showToast("Username ya password ghalat hai"); }
+  };
+  const logoutBtn = root.querySelector('[data-action="admin-logout"]');
+  if(logoutBtn) logoutBtn.onclick = ()=> setState({isAdminLoggedIn:false});
+
+  root.querySelectorAll('[data-admin-tab]').forEach(el=>el.onclick=()=>setState({adminTab:el.dataset.adminTab, editingProduct:null}));
+
+  const productForm = root.querySelector('#product-form');
+  if(productForm) productForm.onsubmit = async (e)=>{
+    e.preventDefault();
+    const fd = new FormData(productForm);
+    const id = fd.get('id') || ('p'+Date.now());
+    const newP = { id, name:fd.get('name'), price:Number(fd.get('price')), stock:Number(fd.get('stock')),
+      category:fd.get('category'), image:fd.get('image'), description:fd.get('description') };
+    await upsertProduct(newP);
+    setState({editingProduct:null});
+    showToast("Product save ho gaya");
+  };
+  root.querySelectorAll('[data-edit-product]').forEach(el=>el.onclick=()=>{
+    const p = state.products.find(x=>x.id===el.dataset.editProduct);
+    setState({editingProduct:p});
+  });
+  root.querySelectorAll('[data-delete-product]').forEach(el=>el.onclick=async ()=>{
+    if(!confirm("Yeh product delete karna hai?")) return;
+    await deleteProductDoc(el.dataset.deleteProduct);
+    showToast("Product delete ho gaya");
+  });
+  const cancelEdit = root.querySelector('[data-action="cancel-edit-product"]');
+  if(cancelEdit) cancelEdit.onclick = ()=> setState({editingProduct:null});
+
+  root.querySelectorAll('[data-order-status]').forEach(el=>el.onchange=async ()=>{
+    await updateOrderStatus(el.dataset.orderStatus, el.value);
+    showToast("Order status update ho gaya");
+  });
+  root.querySelectorAll('[data-delete-order]').forEach(el=>el.onclick=async ()=>{
+    if(!confirm("Yeh order delete karna hai?")) return;
+    await deleteOrderDoc(el.dataset.deleteOrder);
+    showToast("Order delete ho gaya");
+  });
+
+  const contentForm = root.querySelector('#content-form');
+  if(contentForm) contentForm.onsubmit = async (e)=>{
+    e.preventDefault();
+    const fd = new FormData(contentForm);
+    await saveStore({ name:fd.get('name'), tagline:fd.get('tagline'), about:fd.get('about'),
+      phone:fd.get('phone'), whatsapp:fd.get('whatsapp'), email:fd.get('email'), address:fd.get('address') });
+    showToast("Store info update ho gaya");
+  };
+
+  const passForm = root.querySelector('#admin-pass-form');
+  if(passForm) passForm.onsubmit = async (e)=>{
+    e.preventDefault();
+    const fd = new FormData(passForm);
+    await saveAdminAuth({username:fd.get('username'), password:fd.get('password')});
+    showToast("Login details update ho gaye");
+  };
+}
+
+loadAll();
+</script>
+</body>
+</html>
